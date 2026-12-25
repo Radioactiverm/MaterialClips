@@ -10,7 +10,7 @@ from .db import tx
 
 ACCENTS = {"green": "#61e054", "violet": "#d0bcff", "teal": "#7ad6d2", "amber": "#ffba30"}
 DEFAULTS: dict[str, Any] = {
-    "site_title": os.environ.get("SITE_NAME", "").strip() or "Clips",
+    "site_title": os.environ.get("SITE_NAME", "").strip() or "Material Clips",
     "tagline": "",
     "accent": "green",
     "public_url": os.environ.get("PUBLIC_URL", "").strip().rstrip("/"),

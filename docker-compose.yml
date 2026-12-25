@@ -1,9 +1,9 @@
-# Radioactiverm's clips. ./install.sh writes .env and starts this; .env.example explains the options.
-name: clips
+# Material Clips. ./install.sh writes .env and starts this; .env.example explains the options.
+name: material-clips
 services:
   clips:
     build: .
-    image: local/clips
+    image: local/material-clips
     init: true
     restart: unless-stopped
     user: "${PUID:-1000}:${PGID:-1000}"
@@ -18,7 +18,7 @@ services:
       SETUP_CODE: "${SETUP_CODE:-}"
       UPLOAD_TOKEN: "${UPLOAD_TOKEN:-}"
       SGDBAPIKEY: "${SGDBAPIKEY:-}"
-      SITE_NAME: "${SITE_NAME:-Radioactiverm's clips}"
+      SITE_NAME: "${SITE_NAME:-Material Clips}"
       PUBLIC_URL: "${PUBLIC_URL:-}"
       MAX_UPLOAD_GB: "${MAX_UPLOAD_GB:-8}"
       SHARE_MAX_MB: "${SHARE_MAX_MB:-80}"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs or updates Radioactiverm's clips with Docker. Run ./install.sh --help for the options.
+# Installs or updates Material Clips with Docker. Run ./install.sh --help for the options.
 set -eu
 umask 077
 

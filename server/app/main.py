@@ -40,7 +40,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Clips", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app = FastAPI(title="Material Clips", version="1.0.0", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 app.include_router(account.router)
 # Without an admin account every page leads to setup. Links to existing clips keep working,
 # so an update from an older version doesn't break what was already shared.

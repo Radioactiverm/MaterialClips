@@ -1,19 +1,19 @@
 ---
-title: "Radioactiverm's clips: overview"
+title: "Material Clips - Overview"
+project: Material Clips
+status: active
+type: documentation
 date: 2026-12-25
 updated: 2026-12-25
-status: active
-type: overview
 tags:
-  - project
   - web
   - code
   - project/clips
 ---
 
-# Radioactiverm's clips: overview
+# How Material Clips works
 
-↑ [[clips.radioactiverm.net/clips.radioactiverm.net - Index|Project index]] · Related: [[Shared/Cloudflare|Cloudflare]], [[Shared/Homelab (Proxmox)|Homelab]], [[Shared/Material Design 3|Material Design 3]]
+One container runs a FastAPI server with SQLite. It serves the Svelte interface, takes uploads in pieces, and lets `ffmpeg` make what visitors see. The originals are only ever read.
 
 ## Parts
 
@@ -55,4 +55,4 @@ tags:
 
 ## Look
 
-Colours come from `web/theme.mjs`, which turns an accent into light and dark Material tones. The default is the site's own radioactive green, `#61e054`; Settings offers violet, teal and amber as well. The near-black surfaces, round controls and pill chips follow kdejebus.cz. Every game and tag gets its own hue.
+Colours come from `web/theme.mjs`, which turns an accent into light and dark Material tones. The default is a radioactive green, `#61e054`; Settings offers violet, teal and amber as well. Surfaces are near-black with a hint of violet. Every game and tag gets its own hue.

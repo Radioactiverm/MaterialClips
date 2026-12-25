@@ -1,0 +1,32 @@
+name: Something doesn't work
+description: A clip that won't play, an upload that stops, a page that looks wrong…
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: I pressed … and …
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else see it?
+      placeholder: |
+        1. Open …
+        2. Press …
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      description: Browser, the server's system and Docker version, and what is in front of the site
+      placeholder: Firefox on Android, Debian 13, Docker 29, Caddy
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Messages from the server
+      description: Run `docker compose logs --tail 50` and paste what it prints. Remove anything private, and never paste `.env`.
+      render: text

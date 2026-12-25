@@ -18,7 +18,7 @@ RATE = 48000
 TRACKS = [("game", "Game"), ("mic", "Microphone"), ("discord", "Discord"), ("browser", "Browser"), ("other", "Other / System")]
 
 DEFAULTS = {
-    "server": "https://clips.radioactiverm.net",
+    "server": "http://localhost:8080",
     "chunk_mb": 20,
     # Window title / process pattern -> clean game name. First match wins. Edit freely.
     "game_aliases": [
