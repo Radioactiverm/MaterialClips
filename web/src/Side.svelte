@@ -1,9 +1,10 @@
 <script>
-  import { mdiRadioactive, mdiMenu, mdiMenuOpen, mdiFilmstrip, mdiControllerClassicOutline, mdiPound, mdiImageMultipleOutline, mdiChevronDown, mdiShareVariant, mdiCloudUploadOutline, mdiEarth, mdiLockOutline, mdiHarddisk, mdiMonitor, mdiHelp, mdiAccountCircleOutline, mdiLogout, mdiCogOutline, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
+  import { mdiMenu, mdiMenuOpen, mdiFilmstrip, mdiControllerClassicOutline, mdiPound, mdiImageMultipleOutline, mdiChevronDown, mdiShareVariant, mdiCloudUploadOutline, mdiEarth, mdiLockOutline, mdiHarddisk, mdiMonitor, mdiHelp, mdiAccountCircleOutline, mdiLogout, mdiCogOutline, mdiWeatherNight, mdiWeatherSunny } from '@mdi/js'
   import Icon from './Icon.svelte'
+  import Logo from './Logo.svelte'
   import { size, hrefOf, hueOf } from './lib.js'
   import { stats } from './upload.svelte.js'
-  let { site, admin, user, path, search, cats, disk, theme, open = $bindable(), mini = $bindable(), flip, signin, signout } = $props()
+  let { site, logo, admin, user, path, search, cats, disk, theme, open = $bindable(), mini = $bindable(), flip, signin, signout } = $props()
   const p = $derived(new URLSearchParams(search))
   const here = $derived(path !== '/' ? path.slice(1) : p.get('album') ? 'album:' + p.get('album') : p.get('game') ? 'game:' + p.get('game') : p.get('tag') ? 'tag:' + p.get('tag') : p.get('show') || 'all')
   const nav = $derived([['all', '/', mdiFilmstrip, 'All clips', cats?.total],
@@ -22,7 +23,7 @@
 <aside class="side" class:open class:mini={small}>
   <div class="head">
     <button class="icon fold" onclick={() => desk ? mini = !mini : open = !open} aria-label={small ? 'Expand menu' : 'Collapse menu'} aria-expanded={!small}><Icon d={small ? mdiMenu : mdiMenuOpen} /></button>
-    <a class="brand" href="/" data-link title={site}><span><Icon d={mdiRadioactive} /></span><b>{site}</b></a>
+    <a class="brand" class:bare={logo === 'none'} href="/" data-link title={site}>{#if logo !== 'none'}<span><Logo {logo} /></span>{/if}<b>{site}</b></a>
   </div>
   {#if admin}<a class="up" class:on={path === '/upload'} href="/upload" data-link title="Upload clips" aria-label={stats.busy ? `Uploading ${stats.left}, ${stats.pct}%` : 'Upload clips'}><Icon d={mdiCloudUploadOutline} /><b>{stats.busy ? `Uploading ${stats.left} (${stats.pct}%)` : 'Upload'}</b></a>{/if}
   <nav aria-label="Main">
@@ -65,7 +66,7 @@
 <style>
   .side{position:sticky;top:0;height:100dvh;width:280px;display:flex;flex-direction:column;background:var(--surface);border-right:var(--line);z-index:20;flex:none}
   .head{display:flex;align-items:center;gap:4px;padding:14px 16px 12px 12px;min-height:72px}
-  .brand{display:flex;align-items:center;gap:10px;min-width:0}.brand span{color:var(--primary)}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}.brand span{color:var(--primary);flex:none}.bare{padding-left:8px}
   .brand b{font-size:17px;line-height:21px;font-weight:700;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   nav{flex:1;overflow-y:auto;padding:0 12px 12px;scrollbar-width:thin;scrollbar-color:var(--outline-variant) transparent}
   h2{font-size:13px;line-height:18px;font-weight:600;color:var(--on-surface-variant);padding:18px 16px 8px}
@@ -95,6 +96,7 @@
     .mini{width:80px}
     .mini .head{flex-direction:column;padding:14px 0 12px}
     .mini b,.mini small,.mini .ch,.mini .tag,.mini .s,.mini .disk p,.mini .key{display:none}
+    .mini .bare{display:none}
     .mini h2{font-size:0;padding:8px 0 0;margin:8px 12px 0;border-top:var(--line)}
     .mini .item{justify-content:center;padding:0}
     .mini .up{padding:0;margin:0 14px 10px}

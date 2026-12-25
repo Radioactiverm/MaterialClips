@@ -1,9 +1,12 @@
 """First-run setup, signing in, and the Settings page."""
+import hashlib
 import hmac
+import re
 from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
 from . import auth, names, settings
@@ -28,7 +31,8 @@ def me(req: Request):
     adm, new = auth.is_admin(req), not auth.has_admin()
     a = auth.account() if adm else None
     return {"admin": adm, "username": a["username"] if a else None, "site": settings.get("site_title"), "tagline": settings.get("tagline"),
-            "accent": settings.get("accent"), "setup": new, "setup_code": new and bool(cfg.SETUP_CODE),
+            "accent": settings.get("accent"), "colors": settings.get("colors"), "hues": settings.get("hues"), "logo": settings.logo(), "icon": settings.icon(),
+            "setup": new, "setup_code": new and bool(cfg.SETUP_CODE),
             "upload": {"public": settings.get("default_public"), "max_gb": settings.get("max_upload_gb")} if adm else None}
 
 
@@ -118,11 +122,33 @@ def sign_out_others(req: Request):
 
 
 # ---------- settings ----------
+def color(v: str) -> str:
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+        raise ValueError("Write colours like #61e054")
+    return v.lower()
+
+
+class Colors(BaseModel):
+    """The colours that differ from the standard ones. An empty list brings the standard ones back."""
+    dark: dict[str, str] = {}
+    light: dict[str, str] = {}
+
+    @field_validator("dark", "light")
+    @classmethod
+    def known(cls, v):
+        if unknown := v.keys() - set(settings.ROLES):
+            raise ValueError(f"unknown colours: {sorted(unknown)}")
+        return {k: color(v[k]) for k in settings.ROLES if k in v}
+
+
 class Settings(BaseModel):
     """Only the fields that are sent change."""
     site_title: str | None = Field(None, max_length=60)
     tagline: str | None = Field(None, max_length=160)
-    accent: Literal["violet", "green", "teal", "amber"] | None = None
+    accent: str | None = None
+    colors: Colors | None = None
+    hues: bool | None = None
+    logo: Literal["default", "none"] | None = None
     public_url: str | None = Field(None, max_length=200)
     default_public: bool | None = None
     max_upload_gb: float | None = Field(None, ge=0.1, le=100)
@@ -133,9 +159,14 @@ class Settings(BaseModel):
     def tidy(cls, v):
         return names.clean_text(v, 160) if v is not None else None
 
+    @field_validator("accent")
+    @classmethod
+    def accent_or_color(cls, v):
+        return v if v is None or v in settings.ACCENTS else color(v)
+
 
 def current() -> dict[str, Any]:
-    return settings.everything() | {"upload_token": auth.upload_token_state(), "game_art": bool(cfg.SGDB_KEY)}
+    return settings.everything() | {"logo": settings.logo(), "upload_token": auth.upload_token_state(), "game_art": bool(cfg.SGDB_KEY)}
 
 
 @router.get("/settings", dependencies=[Depends(auth.admin)])
@@ -154,7 +185,33 @@ def save_settings(body: Settings):
         except ValueError:
             raise HTTPException(422, "Write the site address like https://clips.example.com, without a path") from None
     settings.save(new)
+    if "logo" in new:
+        settings.LOGO.unlink(missing_ok=True)
     return current()
+
+
+MAX_LOGO = 2 * 1024 * 1024
+
+
+@router.post("/settings/logo", dependencies=[Depends(auth.admin)])
+async def save_logo(req: Request):
+    """The browser turns any picture into a small PNG first, so nothing else has to be understood (or trusted) here."""
+    data = bytearray()
+    async for part in req.stream():
+        data += part
+        if len(data) > MAX_LOGO:
+            raise HTTPException(413, "This picture is too large")
+    size = [int.from_bytes(data[i:i + 4]) for i in (16, 20)]
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR" or not all(0 < n <= 1024 for n in size):
+        raise HTTPException(422, "Send a PNG picture of at most 1024 × 1024 pixels")
+
+    def store():
+        new = settings.LOGO.with_suffix(".new")
+        new.write_bytes(data)
+        new.replace(settings.LOGO)
+        settings.save({"logo": hashlib.sha256(data).hexdigest()[:12]})
+        return current()
+    return await run_in_threadpool(store)
 
 
 @router.post("/settings/upload-token", dependencies=[Depends(auth.admin)])

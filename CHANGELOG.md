@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Your own logo, or none, next to the site's name and on the browser tab
+- Any colour as the accent, with matching shades for the dark and the light theme
+- Every colour can be changed on its own, with a preview on the page and a warning when text gets hard to read
+- Games and tags can use the site's colours instead of their own
+
 ## 1.0.0 (2026-12-25)
 
 First version under the name Material Clips.

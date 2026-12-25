@@ -7,9 +7,12 @@ body{margin:0;background:var(--bg);color:var(--on-surface);font:400 14px/20px va
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit;text-decoration:none}
-/* One accent per game or tag, like the line numbers on kdejebus.cz: set --h (OKLCH hue) and use these */
+/* One accent per game or tag, set --h (OKLCH hue) and use these */
 .hue{--hc:oklch(.36 .085 var(--h));--ho:oklch(.94 .045 var(--h));--ha:oklch(.82 .12 var(--h));--hd:oklch(.2 .05 var(--h))}
 :root[data-theme=light] .hue{--hc:oklch(.89 .075 var(--h));--ho:oklch(.3 .09 var(--h));--ha:oklch(.46 .14 var(--h))}
+/* Settings can turn those colours off */
+:root[data-hues=off] .hue{--hc:var(--surface-container-highest);--ho:var(--on-surface);--ha:var(--primary);--hd:var(--label)}
+.own-logo{width:32px;height:32px;object-fit:contain;display:block;flex:none}
 .shell{display:flex;align-items:flex-start}.page{flex:1;min-width:0;padding-bottom:var(--navh)}
 h1,h2,h3,p{margin:0}
 :focus-visible{outline:3px solid var(--primary);outline-offset:2px}

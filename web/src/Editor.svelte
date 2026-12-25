@@ -97,7 +97,7 @@
   header{grid-column:1/-1;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:8;background:var(--bg);padding:12px 0}
   h1{flex:1;font-size:28px;line-height:36px;font-weight:600}
   section{display:grid;gap:16px;min-width:0}section:last-child{grid-column:1/-1}
-  video{width:100%;display:block;background:#000;border-radius:20px;aspect-ratio:var(--ar);max-height:56vh;object-fit:contain;cursor:pointer}
+  video{width:100%;display:block;background:var(--video);border-radius:20px;aspect-ratio:var(--ar);max-height:56vh;object-fit:contain;cursor:pointer}
   .card{background:var(--surface-container);border:var(--line);border-radius:28px;padding:20px;display:grid;gap:18px;min-width:0}
   .ctl,.info{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.info{color:var(--on-surface-variant)}.info b{color:var(--on-surface);font-weight:600}
   .play{display:grid;place-items:center;width:64px;height:48px;border-radius:24px;background:var(--grad);color:var(--on-grad)}
@@ -105,7 +105,7 @@
   .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   aside{display:grid;gap:8px;background:var(--surface-container);border:var(--line);border-radius:28px;padding:20px 16px}
   h2{font-size:22px;line-height:28px;font-weight:600;padding:0 8px 8px}
-  .track{background:var(--surface-container-high);border-radius:16px;padding:12px 16px 14px;--k:var(--primary)}.k-mic{--k:var(--error)}.k-discord{--k:oklch(.72 .15 275)}.k-browser{--k:var(--secondary)}.k-other{--k:var(--tertiary)}
+  .track{background:var(--surface-container-high);border-radius:16px;padding:12px 16px 14px;--k:var(--primary)}.k-mic{--k:var(--track-mic)}.k-discord{--k:var(--track-discord)}.k-browser{--k:var(--secondary)}.k-other{--k:var(--tertiary)}
   .track.off .ic,.track.off .nm,.track.off .sl{opacity:.45}
   .head{display:flex;align-items:center;gap:8px}.ic{color:var(--k)}
   .nm{flex:1;min-width:0;display:grid}.nm b{font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm small{color:var(--on-surface-variant)}

@@ -1,17 +1,16 @@
 <script>
-  import { mdiPaletteOutline, mdiCloudUploadOutline, mdiMonitorArrowDown, mdiShieldAccountOutline, mdiCheck, mdiContentCopy, mdiKeyVariant } from '@mdi/js'
+  import { mdiWeb, mdiPaletteOutline, mdiCloudUploadOutline, mdiMonitorArrowDown, mdiShieldAccountOutline, mdiContentCopy, mdiKeyVariant } from '@mdi/js'
   import Icon from './Icon.svelte'
   import Password from './Password.svelte'
   import { api, copyText, date } from './lib.js'
-  let { user, changed, say } = $props()
-  const ACCENTS = { green: 'Green', violet: 'Violet', teal: 'Teal', amber: 'Amber' }
+  let { me, user, changed, theme, flip, say, showLogo } = $props()
   let s = $state(null), was = $state.raw({}), err = $state(''), busy = $state(''), wrong = $state({})
   let name = $derived(user), nameNow = $state(''), pass = $state(''), confirm = $state(''), ok = $state(false), passNow = $state(''), token = $state('')
   const take = d => { s = { ...d }; was = d }
   const load = () => api('/settings').then(d => { take(d); err = '' }).catch(e => err = e.message)
   load()
   const diff = keys => s ? Object.fromEntries(keys.filter(k => s[k] !== was[k]).map(k => [k, s[k]])) : {}
-  const LOOK = ['site_title', 'tagline', 'accent', 'public_url'], UP = ['default_public', 'max_upload_gb', 'share_max_mb']
+  const LOOK = ['site_title', 'tagline', 'public_url'], UP = ['default_public', 'max_upload_gb', 'share_max_mb']
   const look = $derived(diff(LOOK)), up = $derived(diff(UP)), any = o => Object.keys(o).length > 0
   async function run(id, f) { busy = id; wrong = {}; try { await f() } catch (e) { wrong = { [id]: e.message } } finally { busy = '' } }
   const save = (id, part) => e => { e.preventDefault(); run(id, async () => {
@@ -31,15 +30,18 @@
   {#if err}<div class="empty"><p>{err}</p><button class="btn tonal" onclick={load}>Try again</button></div>
   {:else if s}
     <section>
-      {@render head(mdiPaletteOutline, 'Site', 'What visitors see at the top and in link previews')}
+      {@render head(mdiWeb, 'Site', 'What visitors see at the top and in link previews')}
       <form class="panel" onsubmit={save('look', look)}>
         <label class="field">Name<input bind:value={s.site_title} maxlength="60" required /></label>
         <label class="field">Tagline<input bind:value={s.tagline} maxlength="160" placeholder="Optional, shown under the name" /></label>
-        <fieldset><legend>Colour</legend>{#each Object.entries(ACCENTS) as [k, label] (k)}<label class="acc {k}" class:on={s.accent === k}><input type="radio" name="accent" value={k} bind:group={s.accent} /><i>{#if s.accent === k}<Icon d={mdiCheck} />{/if}</i>{label}</label>{/each}</fieldset>
         <label class="field">Site address<input type="url" bind:value={s.public_url} placeholder={location.origin} required /><small>Links you copy or share start with this address.</small></label>
         {@render bad('look')}
         <div class="row"><button class="btn filled" disabled={busy === 'look' || !any(look)}>Save site</button></div>
       </form>
+    </section>
+    <section>
+      {@render head(mdiPaletteOutline, 'Look', 'Logo and colours. The page shows your changes before you save them.')}
+      {#await import('./Look.svelte')}<div class="panel note">Loading…</div>{:then L}<L.default start={s} again={me} {theme} {flip} {changed} {showLogo} {say} />{:catch}<div class="panel note">Reload the page to change the look.</div>{/await}
     </section>
     <section>
       {@render head(mdiCloudUploadOutline, 'Uploads', 'Starting values for new clips and how they are stored')}
@@ -92,12 +94,7 @@
   h2{font-size:17px;line-height:22px;font-weight:600}header p,.note{color:var(--on-surface-variant)}.note{line-height:21px}
   .panel{display:grid;gap:18px}.line{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-width:0}legend{padding:0 0 8px;color:var(--on-surface-variant);font-size:13px;line-height:18px;font-weight:500}
-  .acc{position:relative;display:grid;justify-items:center;gap:8px;padding:14px 8px 10px;border-radius:16px;border:2px solid var(--outline-variant);background:var(--surface-container-high);font-weight:600;font-size:13px;cursor:pointer}.acc.on{border-color:var(--primary)}
-  .acc input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.acc:has(:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
-  .acc i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#1d1b20}.acc i :global(svg){width:20px;height:20px}
-  .violet i{background:linear-gradient(135deg,#d0bcff,#a881fc)}.green i{background:linear-gradient(135deg,#61e054,#3cbe35)}.teal i{background:linear-gradient(135deg,#7ad6d2,#57b4b1)}.amber i{background:linear-gradient(135deg,#ffba30,#da9a00)}
   .copy{display:flex;gap:8px;align-items:center}.copy input{font-family:ui-monospace,monospace;font-size:14px}
   code{background:var(--surface-container-highest);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
-  @media(max-width:639px){main{padding:12px 16px 40px;gap:28px}h1{font-size:26px;line-height:32px}.panel{padding:20px 16px;border-radius:24px}.two{grid-template-columns:1fr}fieldset{grid-template-columns:1fr 1fr}.row .btn{flex:1}}
+  @media(max-width:639px){main{padding:12px 16px 40px;gap:28px}h1{font-size:26px;line-height:32px}.panel{padding:20px 16px;border-radius:24px}.two{grid-template-columns:1fr}.row .btn{flex:1}}
 </style>

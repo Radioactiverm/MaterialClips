@@ -35,7 +35,7 @@ After changing `install.sh`, run `shellcheck install.sh`. The same checks run fo
 
 - **One place decides who sees what.** Every list, count, thumbnail and video goes through `server/app/shares.py`. Don't check `public` anywhere else.
 - **Never change an original.** Files in `videos/` are only read or moved to `.deleted/`. Everything else can be made from them again.
-- **Colours come from `web/theme.mjs`.** Use its variables, never fixed values, so light, dark and every accent keep working. Run `bun theme.mjs` after a change.
+- **Colours come from `web/theme.mjs`.** Use its variables, never fixed values, so that light, dark and the colours people choose keep working. Run `bun theme.mjs` after a change. A new colour also needs a name in `web/src/look.js` and a place in `ROLES` in `server/app/settings.py`; a test fails until all three match.
 
 ## Making a release
 

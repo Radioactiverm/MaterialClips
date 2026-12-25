@@ -1,9 +1,12 @@
 import hashlib
 import json
+import re
 import subprocess
 import time
+from pathlib import Path
 
 import pytest
+from conftest import PASSWORD, USER
 
 SETTINGS = {"site_title": "Night <b>shift</b>", "tagline": "Best of the week", "accent": "teal", "public_url": "https://clips.example.com",
             "default_public": True, "max_upload_gb": 2, "share_max_mb": 50}
@@ -56,7 +59,8 @@ def test_settings_persist_across_a_restart(owner, site):
     assert site.client().get("/api/me").json()["site"] == SETTINGS["site_title"]
 
 
-@pytest.mark.parametrize("bad", [{"site_title": "  "}, {"accent": "pink"}, {"public_url": "javascript:alert(1)"}, {"public_url": "https://a.cz/path"},
+@pytest.mark.parametrize("bad", [{"site_title": "  "}, {"accent": "pink"}, {"accent": "#12345"}, {"colors": {"dark": {"bg": "red"}}}, {"colors": {"dark": {"bg": "#fff;}"}}}, {"colors": {"light": {"nope": "#ffffff"}}},
+                                 {"colors": {"dark": {"bg": "#ffffff\n"}}}, {"logo": "abc"}, {"public_url": "javascript:alert(1)"}, {"public_url": "https://a.cz/path"},
                                  {"public_url": "https://a.cz:port"}, {"max_upload_gb": 0}, {"share_max_mb": 1}])
 def test_bad_settings_are_refused(owner, bad):
     assert owner.patch("/api/settings", json=bad).status_code == 422
@@ -74,6 +78,51 @@ def test_page_uses_the_settings_and_a_strict_policy(owner):
     script = next(p for p in policy.split("; ") if p.startswith("script-src"))
     assert "'sha256-" in script and "unsafe-inline" not in script
     assert r.headers["x-content-type-options"] == "nosniff"
+
+
+def test_every_colour_can_be_changed(owner, site):
+    theme = (Path(__file__).parents[2] / "web/src/theme.css").read_text()
+    assert set(re.findall(r"--([a-z-]+):", theme)) == set(site.main.settings.ROLES)
+    changed = {"accent": "#3366ff", "hues": False, "colors": {"dark": {r: "#3366FF" for r in site.main.settings.ROLES}, "light": {"bg": "#fafafa"}}}
+    assert owner.patch("/api/settings", json=changed).status_code == 200
+    site.restart()
+    guest = site.client()
+    me, page = guest.get("/api/me").json(), guest.get("/").text
+    assert me["colors"]["dark"]["bg"] == "#3366ff" and me["hues"] is False and "%233366ff" in me["icon"]
+    assert ":root:root[data-accent][data-theme=light]{--bg:#fafafa}" in page and "--track-mic:#3366ff" in page
+    assert 'data-accent="green" data-hues="off"' in page and "%233366ff" in page
+    owner = site.client()
+    owner.post("/api/login", json={"username": USER, "password": PASSWORD})
+    owner.patch("/api/settings", json={"accent": "green", "colors": {}})
+    assert '<style id="look"></style>' in guest.get("/").text
+
+
+def png(w=512, h=512):
+    return b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4) + b"IHDR" + w.to_bytes(4) + h.to_bytes(4) + b"\x08\x06\0\0\0"
+
+
+def test_logo_can_be_changed_and_removed(owner, site):
+    guest, post = site.client(), "/api/settings/logo"
+    assert guest.get("/api/me").json()["logo"] == "default" and guest.get("/logo.png").status_code == 404
+    assert guest.post(post, content=png()).status_code == 401
+    assert owner.post(post, content=png(), headers={"Origin": "https://evil.test", "Sec-Fetch-Site": "cross-site"}).status_code == 403
+    for bad in (b"", b"<svg onload='x()'/>", png(5000, 10), png(0, 10)):
+        assert owner.post(post, content=bad).status_code == 422
+    assert owner.post(post, content=png() + b"x" * 2 * 1024 * 1024).status_code == 413
+    assert owner.post(post, content=png()).status_code == 200
+    first = guest.get("/api/me").json()["logo"]
+    r = guest.get(first)
+    assert r.content == png() and r.headers["content-type"] == "image/png" and r.headers["x-content-type-options"] == "nosniff"
+    assert f'<link rel="icon" href="{first}"' in guest.get("/").text
+    owner.post(post, content=png(256, 256))
+    assert guest.get("/api/me").json()["logo"] != first
+    owner.patch("/api/settings", json={"site_title": "Still mine"})
+    assert guest.get("/api/me").json()["logo"].startswith("/logo.png?v=")
+    owner.patch("/api/settings", json={"logo": "none"})
+    me = guest.get("/api/me").json()
+    assert me["logo"] == "none" and "path" not in me["icon"] and guest.get("/logo.png").status_code == 404
+    owner.patch("/api/settings", json={"logo": "default"})
+    assert "path" in guest.get("/api/me").json()["icon"]
 
 
 # ---------- clips ----------

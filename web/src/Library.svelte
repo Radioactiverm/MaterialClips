@@ -117,7 +117,7 @@
 <style>
   main{max-width:1760px;margin:auto;padding:24px 28px 72px}
   .intro{margin-bottom:20px}.intro h1{font-size:34px;line-height:40px;font-weight:750;letter-spacing:-.01em;overflow-wrap:anywhere}.intro p{margin-top:4px;font-size:16px;line-height:24px;color:var(--on-surface-variant);max-width:70ch}
-  .hero{position:relative;display:flex;align-items:flex-end;height:clamp(180px,22vw,300px);border-radius:28px;overflow:hidden;background:var(--hd);color:#fff;margin-bottom:20px}
+  .hero{position:relative;display:flex;align-items:flex-end;height:clamp(180px,22vw,300px);border-radius:28px;overflow:hidden;background:var(--hd);color:var(--on-label);margin-bottom:20px}
   .hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .hero.plain .bg{filter:blur(18px) saturate(1.3);scale:1.15;opacity:.45}
   .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,color-mix(in oklab,var(--hd) 92%,transparent),transparent 75%)}
@@ -125,7 +125,7 @@
   .ht .logo{width:auto;height:auto;max-width:min(360px,60vw);max-height:110px;object-fit:contain;filter:drop-shadow(0 2px 8px rgb(0 0 0/.55))}
   .ht .white{filter:brightness(0) invert(1) drop-shadow(0 2px 8px rgb(0 0 0/.55))}
   .ht h1:not(.vh){font-size:40px;line-height:44px;font-weight:750}.ht p{font-size:16px;font-weight:500}
-  .ha{position:absolute;z-index:2;right:20px;top:20px;display:flex;gap:8px}.ha .btn{background:rgb(15 14 19/.8);color:#fff}.ha .btn.on{background:var(--primary);color:var(--on-primary)}.ha .sq{width:44px;padding:0}.ha .sq :global(svg){margin:0}
+  .ha{position:absolute;z-index:2;right:20px;top:20px;display:flex;gap:8px}.ha .btn{background:color-mix(in srgb,var(--label) 80%,transparent);color:var(--on-label)}.ha .btn.on{background:var(--primary);color:var(--on-primary)}.ha .sq{width:44px;padding:0}.ha .sq :global(svg){margin:0}
   .find{display:flex;gap:8px;align-items:center;margin-bottom:14px}
   .search{flex:1;display:flex;align-items:center;gap:14px;height:56px;padding:0 22px;border-radius:28px;background:var(--surface-container-high);border:var(--line);min-width:0}
   .search:focus-within{outline:2px solid var(--primary);outline-offset:-1px}

@@ -55,4 +55,8 @@ One container runs a FastAPI server with SQLite. It serves the Svelte interface,
 
 ## Look
 
-Colours come from `web/theme.mjs`, which turns an accent into light and dark Material tones. The default is a radioactive green, `#61e054`; Settings offers violet, teal and amber as well. Surfaces are near-black with a hint of violet. Every game and tag gets its own hue.
+Colours come from `web/theme.mjs`, which writes the built-in theme: neutral tones for dark and light, and four accents. The default is a radioactive green, `#61e054`. An accent of the admin's own goes through the same steps in the browser (`web/src/accent.js`). It is kept exactly as chosen unless links in it would be hard to read. Every game and tag gets its own hue, unless that is turned off in Settings.
+
+The database keeps only the colours that differ from the built-in theme. The server checks each name and value and writes them into the page as a `<style>`, so nothing flashes in the standard colours first. `web/src/look.js` writes the same rules for the preview in Settings.
+
+A logo is redrawn by the browser as a square PNG of 512 pixels before it is uploaded. The server accepts nothing else, so an SVG with a script in it never reaches a visitor. It lives in `data/logo.png`.

@@ -23,12 +23,16 @@ Material Clips runs on your own server and keeps the originals untouched. You de
 - **Share.** Copy a link in one click, or from any second of the clip. Links show a playable video in Discord and other chat apps. Share a whole game, tag or album with one link, and stop sharing it any time.
 - **Edit.** Trim, choose the thumbnail, and set the volume of each sound track. Edits never touch the original, so they can always be undone.
 - **Private by default.** New clips are private until you say otherwise. There are no statistics and nothing to sign up for.
-- **Material 3.** Dark and light, with a green, violet, teal or amber accent.
+- **Make it yours.** Use your own logo or none, pick any accent, and change every single colour for the dark and the light theme. The page shows each change before you save it.
 
 <table>
 <tr>
 <td><img src="docs/screenshots/editor.png" alt="Trimming a clip and setting the volume of each track"></td>
 <td><img src="docs/screenshots/player.png" alt="Watching a clip in light mode"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/look.png" alt="Choosing a logo, an accent and single colours in Settings"></td>
+<td><img src="docs/screenshots/custom.png" alt="The same site with another name, logo and colours"></td>
 </tr>
 </table>
 
@@ -66,7 +70,7 @@ The random secrets go into `.env`, which only you can read. [`.env.example`](.en
 1. Open the address the installer printed. It ends in `/setup#` and your setup code, which keeps strangers from claiming a site that is already on the internet.
 2. Choose a username and a password of at least 12 characters.
 
-The setup page then closes for good. Everything else is in **Settings**: username and password, name, tagline, colour, default visibility, size limits, and the token for the recorder.
+The setup page then closes for good. Everything else is in **Settings**: username and password, name, tagline, logo, colours, default visibility, size limits, and the token for the recorder.
 
 ### Behind a reverse proxy
 
@@ -117,6 +121,12 @@ python3 client/bridge.py clip.mp4
 ```
 
 ## Questions
+
+**The colours I chose make the site unreadable.** Settings warns you about that while you choose. If it still happened, this brings the standard colours back:
+
+```bash
+docker compose exec clips python -c "from app import settings; settings.save({'accent': 'green', 'colors': {'dark': {}, 'light': {}}})" && docker compose restart clips
+```
 
 **I forgot my password.** This sets a new one and signs out every device:
 

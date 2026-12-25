@@ -300,6 +300,13 @@ def art_file(slug: str, name: str):
     return FileResponse(p, media_type="image/webp", headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
+@app.api_route("/logo.png", methods=["GET", "HEAD"])
+def logo_file():
+    if not settings.LOGO.is_file():
+        raise HTTPException(404)
+    return FileResponse(settings.LOGO, media_type="image/png", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
 @app.get("/api/clips/{code}")
 def read_clip(code: str, req: Request):
     adm = is_admin(req)
@@ -640,7 +647,9 @@ def page(head="", status=200):
     title, tag = settings.get("site_title"), settings.get("tagline")
     head = head or f"<title>{e(title)}</title>" + (f'<meta name="description" content="{e(tag)}">' if tag else "")
     accent = settings.get("accent")
-    doc = doc.replace('data-accent="green"', f'data-accent="{e(accent)}"').replace("%2361e054", "%23" + settings.ACCENTS[accent][1:]).replace("<!--head-->", head)
+    root = f'data-accent="{accent if accent in settings.ACCENTS else "green"}"' + ('' if settings.get("hues") else ' data-hues="off"')
+    doc = doc.replace('data-accent="green"', root).replace("<!--head-->", f'{head}<style id="look">{settings.css()}</style>')
+    doc = re.sub(r'(<link rel="icon" href=")[^"]*', lambda m: m[1] + e(settings.icon()), doc)
     return HTMLResponse(doc, status, headers={"Cache-Control": "no-cache", "Content-Security-Policy": policy})
 
 
@@ -672,7 +681,7 @@ def clip_page(code: str, slug: str = ""):
               ("twitter:player:width", w), ("twitter:player:height", h)]
     else:
         tw = [("twitter:card", "summary")]
-    head = f"<title>{e(r['title'])}</title>" + f'<meta name="theme-color" content="{settings.ACCENTS[settings.get("accent")]}">' + \
+    head = f"<title>{e(r['title'])}</title>" + f'<meta name="theme-color" content="{settings.tint()}">' + \
         "".join(f'<meta property="{k}" content="{e(v)}">' for k, v in m) + \
         "".join(f'<meta name="{k}" content="{e(v)}">' for k, v in tw) + \
         ('' if r["public"] else '<meta name="robots" content="noindex">') + \
@@ -697,7 +706,7 @@ def share_page(token: str, req: Request):
     if img:
         m.append(("og:image", settings.base_url() + img))
     e = lambda v: html.escape(str(v), quote=True)
-    res = page(f'<title>{e(title)}</title><meta name="robots" content="noindex"><meta name="theme-color" content="{settings.ACCENTS[settings.get("accent")]}">'
+    res = page(f'<title>{e(title)}</title><meta name="robots" content="noindex"><meta name="theme-color" content="{settings.tint()}">'
                '<meta name="twitter:card" content="summary_large_image">' + "".join(f'<meta property="{k}" content="{e(v)}">' for k, v in m))
     shares.remember(req, res, token)
     return res

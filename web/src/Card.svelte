@@ -37,12 +37,12 @@
   img,video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   video{opacity:0;transition:opacity .2s}video.shown{opacity:1}
   .state{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:var(--on-surface-variant);font-weight:500}.state.err{color:var(--error)}
-  .len{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:7px;background:rgb(15 14 19/.82);color:#fff;font-weight:600;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
+  .len{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--label) 82%,transparent);color:var(--on-label);font-weight:600;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
   .bar{position:absolute;inset:auto 0 0;height:4px;background:var(--primary);transform-origin:left}
-  .vis{position:absolute;z-index:3;left:8px;top:8px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:14px;background:rgb(15 14 19/.82);color:#fff;font-size:12px;font-weight:600}.vis :global(svg){width:16px;height:16px}
+  .vis{position:absolute;z-index:3;left:8px;top:8px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:14px;background:color-mix(in srgb,var(--label) 82%,transparent);color:var(--on-label);font-size:12px;font-weight:600}.vis :global(svg){width:16px;height:16px}
   .vis::before{content:'';position:absolute;inset:-8px}
-  .vis.pub{color:#86efac}.vis:hover{background:rgb(15 14 19)}
-  em{position:absolute;left:10px;top:10px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:rgb(0 0 0/.5);display:grid;place-items:center;color:var(--on-primary)}
+  .vis.pub{color:var(--label-public)}.vis:hover{background:var(--label)}
+  em{position:absolute;left:10px;top:10px;width:32px;height:32px;border-radius:50%;border:2px solid var(--on-label);background:rgb(0 0 0/.5);display:grid;place-items:center;color:var(--on-primary)}
   .sel em{background:var(--primary);border-color:var(--primary)}.sel .thumb{outline:4px solid var(--primary)!important;outline-offset:0!important}
   .text{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 4px;padding:10px 0 0 2px;align-items:start}
   h3{font-size:15px;line-height:21px;font-weight:600;padding-top:2px}
