@@ -1,0 +1,13 @@
+[Unit]
+Description=Upload FTHR exports to the clip server
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/python3 -B %h/.local/share/clips-companion/app/bridge.py
+Restart=on-failure
+RestartSec=15
+Nice=10
+
+[Install]
+WantedBy=graphical-session.target

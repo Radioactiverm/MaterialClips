@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+session.key
+
+# What the site stores
+storage/
+data/
+videos/
+backup/
+*.db
+*.db-*
+*.sqlite*
+*.mp4
+
+# Built or installed
+node_modules/
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+server/static/

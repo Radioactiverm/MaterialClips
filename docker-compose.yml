@@ -1,0 +1,31 @@
+# Radioactiverm's clips. ./install.sh writes .env and starts this; .env.example explains the options.
+name: clips
+services:
+  clips:
+    build: .
+    image: local/clips
+    init: true
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-8080}:8080"
+    volumes:
+      - "${STORAGE_PATH:-./storage}/videos:/videos:z"   # originals, never modified
+      - "${STORAGE_PATH:-./storage}/data:/data:z"       # database, settings, thumbnails, shared versions
+    environment:
+      TZ: "${TZ:-Europe/Prague}"
+      SESSION_SECRET: "${SESSION_SECRET:-}"
+      SETUP_CODE: "${SETUP_CODE:-}"
+      UPLOAD_TOKEN: "${UPLOAD_TOKEN:-}"
+      SGDBAPIKEY: "${SGDBAPIKEY:-}"
+      SITE_NAME: "${SITE_NAME:-Radioactiverm's clips}"
+      PUBLIC_URL: "${PUBLIC_URL:-}"
+      MAX_UPLOAD_GB: "${MAX_UPLOAD_GB:-8}"
+      SHARE_MAX_MB: "${SHARE_MAX_MB:-80}"
+      FFMPEG_THREADS: "${FFMPEG_THREADS:-2}"
+      FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-127.0.0.0/8,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7}"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpu_shares: 512

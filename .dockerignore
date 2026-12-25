@@ -1,0 +1,10 @@
+# Nothing goes into the image unless it is listed here
+*
+!server/app
+!server/requirements.txt
+!web/src
+!web/index.html
+!web/package.json
+!web/package-lock.json
+!web/vite.config.js
+**/__pycache__
